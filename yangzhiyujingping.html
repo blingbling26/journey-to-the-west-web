@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西游记 - 羊脂玉净瓶</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#E8F5E9'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Ma Shan Zheng', cursive;
+            background-image: url('./img/背景.png');
+            background-size: cover;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+        }
+
+        /* 标签样式 */
+        .tag {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            padding: 8px 18px;  /* 减小内边距使标签更小 */
+            border-radius: 25px;
+            font-size: 18px;    /* 减小字体大小 */
+            text-align: center;
+            color: black;
+            font-weight: normal;
+            opacity: 1;
+            animation: fadeIn 0.5s ease-out forwards;
+            animation-delay: var(--delay, 0s);
+            margin: 0;
+        }
+
+        .tag:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 1;         /* 确保悬停时标签在上层 */
+        }
+
+        .tag.active {
+            background-color: rgba(76, 175, 80, 0.6);
+            border-color: #4CAF50;
+            font-weight: bold;
+            animation: glow 2s infinite;
+            z-index: 1;         /* 确保激活的标签在上层 */
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); /* 边框发光 */
+        }
+
+        /* 图片样式 */
+        .monkey-image {
+            transition: all 0.5s ease;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .monkey-image:hover {
+            transform: scale(1.03);
+            filter: drop-shadow(0 15px 40px rgba(0, 0, 0, 0.3));
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .staff-image {
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+            transition: all 0.5s ease;
+            animation: fadeIn 1s ease-out forwards, float 5s ease-in-out infinite 1s;
+        }
+        
+        /* 设置标签位置 - 六边形排列，距离更近 */
+        .tag:nth-child(1) { top: 15%; left: 10px; }
+        .tag:nth-child(2) { top: 40%; left: -20px; }
+        .tag:nth-child(3) { top: 65%; left: -10px; }
+        .tag:nth-child(4) { top: 15%; right: -10px; }
+        .tag:nth-child(5) { top: 40%; right: -20px; }
+        .tag:nth-child(6) { top: 65%; right: 10px; }
+
+        .staff-image:hover {
+            filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.5));
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        /* 标题样式 */
+        .vertical-title {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 5px;
+            opacity: 0;
+            animation: fadeIn 1.2s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+
+        /* 主页按钮 */
+        .home-button {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            width: 75px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .home-button:hover {
+            transform: scale(1.1) rotate(-5deg);
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.3));
+        }
+
+        /* 下一页按钮 */
+        .next-button {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards, pulse 3s infinite;
+            animation-delay: 1s;
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.2));
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .next-button:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 15px rgba(76, 175, 80, 0.5));
+        }
+
+        .next-button i {
+            font-size: 30px;
+            color: #4CAF50;
+        }
+
+        /* 图片和标签布局 */
+        .content-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 40px;
+        }
+
+        /* 底部文字样式 */
+        .bottom-text-container {
+            position: fixed;
+            bottom: 0px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .bottom-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        /* 标签容器 */
+        .tag-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 600px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .tag {
+            pointer-events: auto;
+            position: absolute;
+        }
+
+        /* 设置标签位置 - 六边形排列，距离更近 */
+        .tag:nth-child(1) { top: 15%; left: -20px; }
+        .tag:nth-child(2) { top: 40%; left: -50px; }
+        .tag:nth-child(3) { top: 65%; left: -40px; }
+        .tag:nth-child(4) { top: 15%; right: -40px; }
+        .tag:nth-child(5) { top: 40%; right: -50px; }
+        .tag:nth-child(6) { top: 65%; right: -20px; }
+
+        /* 增强标签高亮效果 */
+        .tag.active {
+            background-color: rgba(76, 175, 80, 0.7);
+            border-color: #4CAF50;
+            font-weight: bold;
+            animation: glow 2s infinite;
+            z-index: 1;
+            transform: scale(1.15);
+            box-shadow: 0 0 25px rgba(76, 175, 80, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8 min-h-screen flex items-center justify-center">
+        <div class="relative flex flex-col md:flex-row items-center justify-between w-full max-w-6xl mx-auto p-8">
+            <!-- 左侧图片 -->
+            <div class="w-full md:w-1/3 flex flex-col items-center mb-8 md:mb-0 relative">
+                <div class="text-4xl font-bold absolute -top-4 left-0 z-10 vertical-title text-black" style="font-size: 2rem;">金角大王银角大王</div>
+                <div class="monkey-image overflow-hidden w-[450px] h-[450px]">
+                    <img src="./img/金角大王银角大王.png" alt="金角大王银角大王" class="w-full h-full object-contain">
+                </div>
+            </div>
+
+            <!-- 中间金箍棒 -->
+            <!-- 在<head>中添加model-viewer引用 -->
+            <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+            
+            <!-- 修改中间羊脂玉净瓶部分 -->
+            <div class="w-full md:w-1/3 flex justify-center relative py-8" style="margin-left: -80px;">
+                <model-viewer 
+                    src="./img/羊脂玉净瓶.glb" 
+                    alt="羊脂玉净瓶3D模型"
+                    auto-rotate
+                    camera-controls
+                    style="width: 450px; height: 450px;"
+                    class="staff-image">
+                </model-viewer>
+                
+                <!-- 标签容器保持不变 -->
+                <!-- 在body标签内添加弹窗容器 -->
+                <div id="tooltip" class="fixed hidden bg-white p-4 rounded-lg shadow-lg max-w-xs z-50 border border-gray-200"></div>
+                
+                <!-- 修改标签容器部分 -->
+                <div class="tag-container">
+                    <div class="tag" 
+                         data-tooltip="就像我们日常拿着工具一样，手持交互通过握住神器来激活功能，是最直观的操作方式，强调真实感与控制感。"
+                         onclick="toggleTag(this)">手持交互</div>
+                    
+                    <div class="tag" 
+                         data-tooltip="挥挥手、比个动作，神器就能识别你的意图。这种方式让互动变得更自然，像是在用肢体语言对话。"
+                         onclick="toggleTag(this)">手势交互</div>
+                    
+                    <div class="tag" 
+                         data-tooltip="除了手，还有眼动、触感、甚至呼吸也能成为控制器。这是对传统交互的一种拓展，让操作更加多元和个性化。"
+                         onclick="toggleTag(this)">其他交互</div>
+                    
+                    <div class="tag" 
+                         data-tooltip="模拟投掷动作，系统识别你扔出的意图，并触发远程效果。这种交互方式充满动感，也常用于游戏或增强现实中。"
+                         onclick="toggleTag(this)">投掷交互</div>
+                    
+                    <div class="tag" 
+                         data-tooltip="直接对神器说话，它就能听懂并做出回应。借助语音识别技术，实现更自然、便捷的操作方式。"
+                         onclick="toggleTag(this)">语音交互</div>
+                    
+                    <div class="tag" 
+                         data-tooltip="系统能感知你在空间中的位置和动作，比如靠近、绕行或停留，都是与神器交流的一部分。它让交互真正立体起来。"
+                         onclick="toggleTag(this)">空间交互</div>
+                </div>
+
+                <!-- 在script标签中添加弹窗功能代码 -->
+                <script>
+                    // 弹窗功能
+                    const tooltip = document.getElementById('tooltip');
+                    const tags = document.querySelectorAll('.tag');
+
+                    tags.forEach(tag => {
+                        tag.addEventListener('mouseenter', (e) => {
+                            const text = tag.getAttribute('data-tooltip');
+                            tooltip.innerHTML = text;
+                            tooltip.style.display = 'block';
+                            
+                            // 定位弹窗
+                            const rect = tag.getBoundingClientRect();
+                            tooltip.style.left = `${rect.left + rect.width/2 - tooltip.offsetWidth/2}px`;
+                            tooltip.style.top = `${rect.top - tooltip.offsetHeight - 10}px`;
+                        });
+
+                        tag.addEventListener('mouseleave', () => {
+                            tooltip.style.display = 'none';
+                        });
+                    });
+
+                    // 窗口大小变化时重新定位
+                    window.addEventListener('resize', () => {
+                        tooltip.style.display = 'none';
+                    });
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部提示 -->
+    <div class="bottom-text-container">
+        <span class="bottom-text">点击你觉得该武器在西游记中可能会使用到的交互方式</span>
+        <span class="bottom-text">完成后点击右侧按钮继续               </span>
+    </div>
+    
+    <!-- 主页按钮 -->
+    <a href="homepage.html" id="homeLink">
+        <img src="./img/homepage.png" alt="返回主页" class="home-button">
+    </a>
+    
+    <!-- 下一页按钮 -->
+    <a href="yangzhiyujingping2.html" id="nextLink" class="next-button">
+        <i class="ri-arrow-right-line"></i>
+    </a>
+    
+    <script>
+        // 交互标签切换
+        function toggleTag(element) {
+            // 切换标签的 active 类，实现点击一次激活，再次点击取消激活
+            element.classList.toggle('active');
+            
+            // 保存标签状态到localStorage
+            localStorage.setItem(element.textContent, element.classList.contains('active'));
+        }
+
+        // 页面加载时清除所有标签状态，恢复为未激活状态
+        document.addEventListener('DOMContentLoaded', function() {
+            // 清除所有标签的激活状态
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.classList.remove('active');
+                // 清除localStorage中保存的状态
+                localStorage.removeItem(tag.textContent);
+            });
+        });
+    </script>
+</body>
+</html>

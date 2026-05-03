@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西游记 - 角色神器图鉴</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#E8F5E9'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Ma Shan Zheng', cursive;
+            background-image: url('./img/背景.png');
+            background-size: cover;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(2deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+            75% { transform: translateY(10px) rotate(-2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes float-reverse {
+            0% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(10px) rotate(-2deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+            75% { transform: translateY(-10px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* 角色容器样式 */
+        .character-container {
+            width: 50%; /* 修改为50% */
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        /* 神器容器样式 - 修改为聚类布局 */
+        .artifact-container {
+            width: 50%; /* 修改为50% */
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 角色样式 */
+        .character {
+            position: absolute;
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .character-name {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .character:hover .character-name {
+            opacity: 1;
+        }
+
+        .character:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+            z-index: 10;
+        }
+
+        /* 神器样式 */
+        .artifact {
+            position: absolute;
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .artifact-name {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .artifact:hover .artifact-name {
+            opacity: 1;
+        }
+
+        .artifact:hover {
+            transform: scale(1.1) rotate(10deg);
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+            z-index: 10;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 主页按钮 */
+        .home-button {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            width: 75px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .home-button:hover {
+            transform: scale(1.1) rotate(-5deg);
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.3));
+        }
+
+        /* 下一页按钮 */
+        .next-button {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1s;
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.2));
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .next-button:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 15px rgba(76, 175, 80, 0.5));
+        }
+
+        .next-button i {
+            font-size: 30px;
+            color: #4CAF50;
+        }
+
+        /* 底部文字样式 */
+        .bottom-text-container {
+            position: fixed;
+            bottom: 0px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .bottom-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        /* 连线样式 */
+        .connection-line {
+                    position: absolute;
+                    pointer-events: none;
+                    z-index: 5;
+                    opacity: 0.3;
+                    transition: opacity 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+                }
+        
+                .connection-line.highlight {
+                    opacity: 0.8;
+                    stroke: #ffcc00;
+                    stroke-width: 3;
+                    filter: drop-shadow(0 0 5px rgba(255, 204, 0, 0.7));
+                }
+                
+    </style>
+</head>
+<body>
+    <!-- 左侧角色容器 -->
+    <div class="character-container" id="characterContainer"></div>
+    
+    <!-- 右侧神器容器 -->
+    <div class="artifact-container" id="artifactContainer"></div>
+
+    <!-- 底部提示 -->
+    <div class="bottom-text-container">
+        <span class="bottom-text">点击感兴趣的角色头像或者神器</span>
+        <span class="bottom-text">探索更多              </span>
+    </div>
+    
+    <!-- 主页按钮 -->
+    <a href="homepage.html" id="homeLink">
+        <img src="./img/homepage.png" alt="返回主页" class="home-button">
+    </a>
+    
+    <!-- 下一页按钮 -->
+    <a href="homepage.html" id="nextLink" class="next-button">
+        <i class="ri-arrow-right-line"></i>
+    </a>
+    
+    <script>
+        /* 角色数据 */
+        const characters = [
+            { src: 'img/孙悟空.png', name: '孙悟空', detailPage: 'Sunwukong_1.html' },
+            { src: 'img/猪八戒.png', name: '猪八戒', detailPage: 'jiuchidingpa.html' },
+            { src: 'img/云程万里鹏.png', name: '云程万里鹏', detailPage: 'yinyangerqiping.html' },
+            { src: 'img/铁扇公主.png', name: '铁扇公主', detailPage: 'bajiaoshan.html' },
+            { src: 'img/赛太岁.png', name: '赛太岁', detailPage: 'zijinling.html' },
+            { src: 'img/黄眉老祖.png', name: '黄眉老祖', detailPage: 'huangmeilaozu.html' },
+            { src: 'img/金角大王.png', name: '金角大王', detailPage: 'jinjiaodawang.html' },
+            { src: 'img/银角大王.png', name: '银角大王', detailPage: 'yinjiaodawang.html' }
+        ];
+        
+        /* 神器数据 */
+        const artifacts = [
+            { src: 'img/金箍棒.glb', name: '如意金箍棒', detailPage: 'jingubang.html', connectedTo: '孙悟空' },
+            { src: 'img/紫金铃.glb', name: '紫金铃', detailPage: 'zijinling.html', connectedTo: '赛太岁' },
+            { src: 'img/紧箍儿.glb', name: '紧箍儿', detailPage: 'jinguer.html', connectedTo: '孙悟空' },
+            { src: 'img/芭蕉扇.glb', name: '芭蕉扇', detailPage: 'bajiaoshan.html', connectedTo: '铁扇公主' },
+            { src: 'img/人种袋.glb', name: '人种袋', detailPage: 'renzhongdai.html', connectedTo: '黄眉老祖' },
+            { src: 'img/金铙.glb', name: '金铙', detailPage: 'jinnao.html', connectedTo: '黄眉老祖' },
+            { src: 'img/九齿钉耙.glb', name: '九齿钉耙', detailPage: 'jiuchidingpa.html', connectedTo: '猪八戒' },
+            { src: 'img/幌金绳.glb', name: '幌金绳', detailPage: 'huangjinsheng.html', connectedTo: ['金角大王', '银角大王'] },
+            { src: 'img/紫金红葫芦.glb', name: '紫金红葫芦', detailPage: 'zijinhonghulu.html', connectedTo: ['金角大王', '银角大王'] },
+            { src: 'img/羊脂玉净瓶.glb', name: '羊脂玉净瓶', detailPage: 'yangzhiyujingping.html', connectedTo: ['金角大王', '银角大王'] },
+            { src: 'img/阴阳二气瓶.glb', name: '阴阳二气瓶', detailPage: 'yinyangerqiping.html', connectedTo: '云程万里鹏' }
+        ];
+
+        const characterContainer = document.getElementById('characterContainer');
+        const artifactContainer = document.getElementById('artifactContainer');
+        
+        /* 随机分布角色 */
+        /* 添加图片加载错误处理 */
+        function handleImageError(img) {
+            console.error(`图片加载失败: ${img.src}`);
+            // 设置一个默认图片或者显示错误提示
+            img.src = 'img/default.png'; // 替换为你的默认图片
+            img.alt = '图片加载失败';
+            
+            // 添加错误样式
+            img.style.border = '2px dashed red';
+            img.style.padding = '10px';
+        }
+        
+        /* 修改分布角色函数，添加错误处理 */
+        /* 修改分布角色函数 */
+        function distributeCharactersNaturally() {
+            // 清空容器
+            characterContainer.innerHTML = '';
+            
+            const containerWidth = characterContainer.clientWidth;
+            const containerHeight = characterContainer.clientHeight;
+            const padding = 60;
+            
+            // 计算每个角色拥有的神器数量
+            const characterArtifactCount = {};
+            artifacts.forEach(artifact => {
+                const connectedTo = Array.isArray(artifact.connectedTo) ? 
+                    artifact.connectedTo : [artifact.connectedTo];
+                connectedTo.forEach(name => {
+                    characterArtifactCount[name] = (characterArtifactCount[name] || 0) + 1;
+                });
+            });
+        
+            // 计算基础大小和最大大小
+            const minSize = 120;
+            const maxSize = 200;
+            
+            // 使用黄金角度分布算法 (137.5度)
+            const goldenAngle = 137.5 * (Math.PI / 180);
+            const centerX = containerWidth / 2;
+            const centerY = containerHeight / 2;
+            const radius = Math.min(containerWidth, containerHeight) * 0.4;
+            
+            characters.forEach((character, index) => {
+                const imgElement = document.createElement('img');
+                imgElement.src = character.src;
+                imgElement.classList.add('character');
+                imgElement.setAttribute('data-name', character.name);
+                imgElement.setAttribute('data-page', character.detailPage);
+                
+                // 根据神器数量计算大小
+                const artifactCount = characterArtifactCount[character.name] || 0;
+                const size = minSize + (maxSize - minSize) * (artifactCount / Math.max(...Object.values(characterArtifactCount)));
+                
+                imgElement.style.width = `${size}px`;
+                imgElement.style.height = `${size}px`;
+                
+                // 计算黄金螺旋分布位置
+                const angle = index * goldenAngle;
+                const distance = radius * Math.sqrt(index / characters.length);
+                const x = centerX + distance * Math.cos(angle) - size/2;
+                const y = centerY + distance * Math.sin(angle) - size/2;
+                
+                imgElement.style.left = `${x}px`;
+                imgElement.style.top = `${y}px`;
+                
+                // 交替使用不同的浮动动画
+                const animationDuration = 3 + Math.random() * 2;
+                if (index % 2 === 0) {
+                    imgElement.style.animation = `float ${animationDuration}s infinite ease-in-out`;
+                } else {
+                    imgElement.style.animation = `float-reverse ${animationDuration}s infinite ease-in-out`;
+                }
+                
+                // 添加角色名称
+                const nameElement = document.createElement('div');
+                nameElement.classList.add('character-name');
+                nameElement.textContent = character.name;
+                imgElement.appendChild(nameElement);
+                
+                // 添加点击事件
+                imgElement.addEventListener('click', () => {
+                    window.location.href = character.detailPage;
+                });
+                
+                characterContainer.appendChild(imgElement);
+            });
+        }
+
+        /* 修改神器分布函数 */
+        function distributeArtifactsNaturally() {
+            // 清空容器
+            artifactContainer.innerHTML = '';
+            
+            const containerWidth = artifactContainer.clientWidth;
+            const containerHeight = artifactContainer.clientHeight;
+            
+            // 设置神器尺寸和间距
+            const width = 120;
+            const height = 150;
+            const margin = 60;
+            const bottomMargin = 180;
+            
+            // 计算可用的分布区域高度
+            const availableHeight = containerHeight - bottomMargin;
+            
+            // 使用网格布局确保不重叠
+            const cols = 3;
+            const rows = Math.ceil(artifacts.length / cols);
+            const cellWidth = (containerWidth - margin * 2) / cols;
+            const cellHeight = (availableHeight - margin * 2) / rows;
+            
+            artifacts.forEach((artifact, index) => {
+                const col = index % cols;
+                const row = Math.floor(index / cols);
+                
+                // 计算位置，确保在容器范围内
+                const x = margin + col * cellWidth + (cellWidth - width) / 2;
+                const y = margin + row * cellHeight + (cellHeight - height) / 2;
+                
+                // 创建model-viewer元素
+                const modelElement = document.createElement('model-viewer');
+                modelElement.src = artifact.src;
+                modelElement.classList.add('artifact');
+                modelElement.setAttribute('data-name', artifact.name);
+                modelElement.setAttribute('data-page', artifact.detailPage);
+                modelElement.setAttribute('auto-rotate', '');
+                modelElement.setAttribute('camera-controls', '');
+                
+                modelElement.style.width = `${width}px`;
+                modelElement.style.height = `${height}px`;
+                modelElement.style.left = `${x}px`;
+                modelElement.style.top = `${y}px`;
+                
+                // 添加浮动动画
+                const animationDuration = 3 + Math.random() * 2;
+                modelElement.style.animation = `float-reverse ${animationDuration}s infinite ease-in-out`;
+                
+                // 添加神器名称
+                const nameElement = document.createElement('div');
+                nameElement.classList.add('artifact-name');
+                nameElement.textContent = artifact.name;
+                modelElement.appendChild(nameElement);
+                
+                // 添加点击事件
+                modelElement.addEventListener('click', () => {
+                    window.location.href = artifact.detailPage;
+                });
+                
+                artifactContainer.appendChild(modelElement);
+            });
+        }
+
+        /* 初始化角色和神器分布 */
+        document.addEventListener('DOMContentLoaded', function() {
+            distributeCharactersNaturally();
+            distributeArtifactsNaturally();
+            
+            // 等待元素渲染完成后创建连线
+            setTimeout(createConnections, 300);
+        });
+        
+        /* 窗口大小改变时重新分布角色和神器 */
+        window.addEventListener('resize', function() {
+            distributeCharactersNaturally();
+            distributeArtifactsNaturally();
+            
+            // 等待元素渲染完成后重新创建连线
+            setTimeout(createConnections, 300);
+        });
+
+        /* 创建连线函数 */
+        function createConnections() {
+            console.log('开始创建连线...');
+            // 移除现有连线
+            document.querySelectorAll('.connection-line').forEach(line => {
+                line.remove();
+            });
+            
+            // 为每个神器创建与对应角色的连线
+            artifacts.forEach(artifact => {
+                if (!artifact.connectedTo) return;
+                
+                // 查找神器元素
+                const artifactElement = document.querySelector(`.artifact[data-name="${artifact.name}"]`);
+                if (!artifactElement) {
+                    console.error(`未找到神器元素: ${artifact.name}`);
+                    return;
+                }
+                
+                // 处理单个角色或多个角色的情况
+                const connectedCharacters = Array.isArray(artifact.connectedTo) ? 
+                    artifact.connectedTo : [artifact.connectedTo];
+                
+                // 为每个关联的角色创建连线
+                connectedCharacters.forEach(characterName => {
+                    // 查找对应的角色元素
+                    const characterElement = document.querySelector(`.character[data-name="${characterName}"]`);
+                    if (!characterElement) {
+                        console.error(`未找到角色元素: ${characterName}`);
+                        return;
+                    }
+                    
+                    // 获取两个元素的位置
+                    const artifactRect = artifactElement.getBoundingClientRect();
+                    const characterRect = characterElement.getBoundingClientRect();
+                    
+                    // 计算连线的起点和终点（元素中心）
+                    const startX = artifactRect.left + artifactRect.width / 2;
+                    const startY = artifactRect.top + artifactRect.height / 2;
+                    const endX = characterRect.left + characterRect.width / 2;
+                    const endY = characterRect.top + characterRect.height / 2;
+                    
+                    console.log(`创建连线: ${artifact.name} -> ${characterName}`);
+                    console.log(`起点: (${startX}, ${startY}), 终点: (${endX}, ${endY})`);
+                    
+                    // 创建SVG连线
+                    const svgNS = "http://www.w3.org/2000/svg";
+                    const svg = document.createElementNS(svgNS, "svg");
+                    svg.classList.add('connection-line');
+                    svg.setAttribute('width', '100%');
+                    svg.setAttribute('height', '100%');
+                    svg.style.position = 'fixed';
+                    svg.style.top = '0';
+                    svg.style.left = '0';
+                    svg.style.pointerEvents = 'none';
+                    svg.style.zIndex = '5';
+                    
+                    // 创建线条
+                    const line = document.createElementNS(svgNS, "line");
+                    line.setAttribute('x1', startX);
+                    line.setAttribute('y1', startY);
+                    line.setAttribute('x2', endX);
+                    line.setAttribute('y2', endY);
+                    line.setAttribute('stroke', '#4CAF50');
+                    line.setAttribute('stroke-width', '2');
+                    line.setAttribute('stroke-dasharray', '5,5');
+                    
+                    // 将线条添加到SVG
+                    svg.appendChild(line);
+                    
+                    // 将SVG添加到body
+                    document.body.appendChild(svg);
+                    
+                    // 存储关联信息，用于高亮显示
+                    svg.dataset.artifactName = artifact.name;
+                    svg.dataset.characterName = characterName;
+                });
+                
+                // 添加鼠标悬停事件
+                artifactElement.addEventListener('mouseenter', () => {
+                    // 高亮所有相关连线
+                    const connectedChars = Array.isArray(artifact.connectedTo) ? 
+                        artifact.connectedTo : [artifact.connectedTo];
+                    connectedChars.forEach(charName => {
+                        highlightConnection(artifact.name, charName);
+                    });
+                });
+                
+                artifactElement.addEventListener('mouseleave', () => {
+                    unhighlightConnections();
+                });
+            });
+            
+            // 设置角色的鼠标悬停事件
+            setupCharacterHoverEvents();
+        }
+        
+        /* 设置角色悬停事件 */
+        function setupCharacterHoverEvents() {
+            document.querySelectorAll('.character').forEach(characterElement => {
+                const characterName = characterElement.getAttribute('data-name');
+                
+                characterElement.addEventListener('mouseenter', () => {
+                    // 查找所有与该角色相关的神器
+                    artifacts.forEach(artifact => {
+                        if (!artifact.connectedTo) return;
+                        
+                        const connectedChars = Array.isArray(artifact.connectedTo) ? 
+                            artifact.connectedTo : [artifact.connectedTo];
+                            
+                        if (connectedChars.includes(characterName)) {
+                            highlightConnection(artifact.name, characterName);
+                        }
+                    });
+                });
+                
+                characterElement.addEventListener('mouseleave', () => {
+                    unhighlightConnections();
+                });
+            });
+        }
+        
+        /* 高亮连线 */
+        function highlightConnection(artifactName, characterName) {
+            document.querySelectorAll('.connection-line').forEach(line => {
+                if (line.dataset.artifactName === artifactName && 
+                    line.dataset.characterName === characterName) {
+                    line.classList.add('highlight');
+                }
+            });
+        }
+        
+        /* 取消高亮所有连线 */
+        function unhighlightConnections() {
+            document.querySelectorAll('.connection-line').forEach(line => {
+                line.classList.remove('highlight');
+            });
+        }
+    </script>
+
+        

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西游记 - 如意金箍棒</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#E8F5E9'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Ma Shan Zheng', cursive;
+            background-image: url('./img/背景.png');
+            background-size: cover;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.5); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 左上角孙悟空样式 */
+        .monkey-avatar {
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+            width: 220px;
+            height: 220px;
+        }
+
+        .monkey-avatar:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+        }
+        
+        /* 翻页导航样式改进 */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .page-nav button {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page-nav button i {
+            font-size: 1.5rem;
+            color: #4CAF50;
+        }
+
+        .page-nav button:hover:not(:disabled) {
+            background-color: rgba(76, 175, 80, 0.6);
+            transform: scale(1.05);
+        }
+
+        .page-nav button:hover:not(:disabled) i {
+            color: white;
+        }
+
+        .page-nav button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .page-number {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: bold;
+        }
+
+        /* 孙悟空竖排标题 */
+        .vertical-title {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 8px;
+            opacity: 0;
+            animation: fadeIn 1.2s ease-out forwards;
+            animation-delay: 0.5s;
+            font-size: 3rem;
+            margin-right: 20px;
+        }
+
+        /* 翻书效果改进 */
+        .book {
+            perspective: 1500px;
+            width: 100%;
+            height: 250px;
+            position: relative;
+            margin-top: 40px; /* 向下移动 */
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .page-nav button {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .page-nav button:hover:not(:disabled) {
+            background-color: rgba(76, 175, 80, 0.6);
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .page-nav button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 圆环样式 - 修改为真正的空心圆环，颜色均匀分布 */
+        .circle-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .circle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: none;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 0;
+            background: conic-gradient(
+                #FF5722 0deg 120deg, 
+                #2196F3 120deg 240deg, 
+                #4CAF50 240deg 360deg
+            );
+            -webkit-mask: 
+                radial-gradient(farthest-side, transparent calc(100% - 25px), #fff calc(100% - 25px));
+            mask: 
+                radial-gradient(farthest-side, transparent calc(100% - 25px), #fff calc(100% - 25px));
+        }
+
+        /* 图例样式 - 两列排列 */
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, auto);
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: fit-content;
+            margin: 0 auto;
+            margin-top: 20px;
+        }
+
+        /* 翻书效果改进 */
+        .book {
+            perspective: 1500px;
+            width: 100%;
+            height: 250px;
+            position: relative;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            backface-visibility: hidden;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            text-align: center;
+            position: relative;
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: -30px;
+            right: 0;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* 固定页面大小并垂直居中 - 调整位置 */
+        .main-container {
+            width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            position: relative;
+            top: -40px; /* 从50px减少到30px，整体上移 */
+            left: -40px; /* 添加左偏移，整体右移 */
+        }
+
+        /* 左侧孙悟空部分调整 */
+        .monkey-section {
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* 标签样式 */
+        .tag {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 18px;
+            text-align: center;
+            color: black;
+            font-weight: normal;
+            opacity: 1;
+            margin: 0 5px;
+        }
+
+        .tag:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 1;
+        }
+
+        /* 金箍棒样式 */
+        .staff-image {
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+            transition: all 0.5s ease;
+            animation: fadeIn 1s ease-out forwards, float 5s ease-in-out infinite 1s;
+        }
+
+        .staff-image:hover {
+            filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.5));
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        /* 圆环样式 */
+        .circle-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .circle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #fed9a6 0deg 120deg, /* 投掷交互 - 橙色 */
+                #fbb4ae 120deg 240deg, /* 语音交互 - 蓝色 */
+                #ffffcc 240deg 360deg /* 手持交互 - 绿色 */
+            );
+            opacity: 0.7;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+            z-index: -1;
+        }
+
+        .circle-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            z-index: -1;
+        }
+
+        /* 图例样式 */
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: fit-content;
+            margin: 18px auto 0; /* 增加上边距，整体下移 */
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px;
+            margin-top: 10px; /* 添加项目间距，进一步下移 */
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 40%;
+            flex-shrink: 0;
+        }
+
+        /* 翻书效果 */
+        .book {
+            perspective: 1500px;
+            width: 100%;
+            height: 250px;
+            position: relative;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            backface-visibility: hidden;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .page-nav button {
+            background-color: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-nav button:hover {
+            background-color: rgba(76, 175, 80, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* 视频容器 */
+        .video-container {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background-color: rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        /* 底部文字样式 */
+        .bottom-text-container {
+            position: fixed;
+            bottom: 0px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .bottom-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        /* 主页按钮 */
+        .home-button {
+            position: fixed;
+            left: 30px;
+            bottom: 30px;
+            width: 75px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .home-button:hover {
+            transform: scale(1.1) rotate(-5deg);
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.3));
+        }
+
+        /* 下一页按钮 */
+        .next-button {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 50;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1s;
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.2));
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .next-button:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 15px rgba(76, 175, 80, 0.5));
+        }
+
+        .next-button i {
+            font-size: 30px;
+            color: #4CAF50;
+        }
+   
+
+        /* 统一圆角为12px */
+        .page-nav button {
+            border-radius: 12px;
+        }
+    
+        .video-container {
+            border-radius: 12px;
+        }
+    
+        .legend {
+            border-radius: 12px;
+        }
+    
+        .tag {
+            border-radius: 12px;
+        }
+    
+        .page {
+            border-radius: 0 12px 12px 0;
+        }
+    
+        .next-button {
+            border-radius: 12px;
+        }
+        
+        .circle-container {
+            border-radius: 12px;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 w-full">
+            <!-- 左侧孙悟空头像和名称 -->
+            <div class="md:col-span-3 flex flex-col items-center monkey-section">
+                <div class="flex items-center mb-4">
+                    <div class="vertical-title font-bold">孙悟空</div>
+                    <div class="monkey-avatar overflow-hidden rounded-full">
+                        <img src="./img/孙悟空.png" alt="孙悟空" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                
+                <!-- 交互描述书本 -->
+                <div class="book">
+                    <div class="page" id="page1">
+                        <div class="page-content">
+                            <p>他尽力两手挝过道：“忒粗忒长些！再短细些方可用。”说毕，那宝贝就短了几尺，细了一围。</p>
+                        </div>
+                        <div class="page-nav">
+                            <button disabled><i class="ri-arrow-left-s-line"></i></button>
+                            <div class="page-number">第 1 页 / 共 3 页</div>
+                            <button onclick="flipPage(1)"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="page" id="page2" style="transform: rotateY(-180deg);">
+                        <div class="page-content">
+                            <p>一边走，一边心思口念，手颠着道：“再短细些更妙！”拿出外面，只有二丈长短，碗口粗细。</p>
+                            
+                        </div>
+                        <div class="page-nav">
+                            <button onclick="flipPage(2, true)"><i class="ri-arrow-left-s-line"></i></button>
+                            <div class="page-number">第 2 页 / 共 3 页</div>
+                            <button onclick="flipPage(2)"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="page" id="page3" style="transform: rotateY(-180deg);">
+                        <div class="page-content">
+                            <p>悟空又颠一颠道：“再细些更好！”那宝贝真个又细了几分。</p>
+                        </div>
+                        <div class="page-nav">
+                            <button onclick="flipPage(3, true)"><i class="ri-arrow-left-s-line"></i></button>
+                            <div class="page-number">第 3 页 / 共 3 页</div>
+                            <button disabled><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间金箍棒和圆环 -->
+            <div class="md:col-span-6 flex flex-col items-center justify-center">
+                <!-- 在<head>中添加model-viewer引用 -->
+                <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+                
+                <!-- 修改中间金箍棒部分 -->
+                <div class="circle-container">
+                    <div class="circle"></div>
+                    <model-viewer 
+                        src="./img/金箍棒.glb" 
+                        alt="如意金箍棒3D模型"
+                        auto-rotate
+                        camera-controls
+                        style="width: 300px; height: 300px;"
+                        class="staff-image relative z-10">
+                    </model-viewer>
+                </div>
+                
+                 <!-- 图例 -->
+                 <div class="legend" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <!-- 第一列交互方式 -->
+                    <div class="legend-column">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ffffcc;"></div>
+                            <span>手持交互</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #fed9a6;"></div>
+                            <span>投掷交互</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二列交互方式 -->
+                    <div class="legend-column">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #fbb4ae;"></div>
+                            <span>语音交互</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #b3cde3;"></div>
+                            <span>手势交互</span>
+                        </div>
+                        <!-- 新增识别交互项 -->
+                        <div class="legend-item" style="justify-content: center;">
+                            <div class="legend-color" style="background-color: #e5d8bd;"></div>
+                            <span>识别交互</span>
+                        </div>
+                    </div>
+
+                    <!-- 第三列交互方式 -->
+                    <div class="legend-column">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #decbe4;"></div>
+                            <span>空间交互</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #fddaec;"></div>
+                            <span>穿戴交互</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧视频和标签 -->
+            <div class="md:col-span-3 flex flex-col items-center" style="position: relative; left: 30px; top: 60px;">
+                <!-- 视频播放区域 - 增加宽度并调整z-index确保置顶 -->
+                <div class="video-container mb-6" style="height: 240px; width: 130%; position: relative; z-index: 20;">
+                    <video id="interactionVideo" class="w-full h-full object-cover" controls preload="auto" poster="./img/video-poster.jpg" style="border-radius: 15px;">
+                        <source src="./video/金箍棒.mp4" type="video/mp4">
+                    </video>
+                </div>
+                
+                 <!-- 交互标签 - 只保留投掷、语音和其他交互 -->
+            <div class="grid grid-cols-2 gap-3 mt-8" style="width: 130%;">
+                <div class="tag" id="tag-投掷" style="font-size: 20px; padding: 10px 18px;">投掷交互</div>
+                <div class="tag" id="tag-语音" style="font-size: 20px; padding: 10px 18px;">语音交互</div>
+                <div class="tag" id="tag-手持" style="font-size: 20px; padding: 10px 18px;">手持交互</div>
+                </div>
+                </div>
+                
+                <!-- 修改标签样式 -->
+                <style>
+                .tag {
+                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                cursor: pointer;
+                background-color: rgba(152, 173, 153, 0.2); /* 初始浅灰色 */
+                border: 2px solid rgba(121, 132, 122, 0.3);
+                border-radius: 12px;
+                color: #666;
+                }
+    
+                #tag-投掷.active {
+                box-shadow: 0 0 25px #fed9a6;
+                border-color: #fed9a6;
+                background-color: rgba(254, 217, 166, 0.7);
+                color: #000;
+                }
+    
+                #tag-语音.active {
+                box-shadow: 0 0 25px #fbb4ae;
+                border-color: #fbb4ae;
+                background-color: rgba(251, 180, 174, 0.7);
+                color: #000;
+                }
+    
+                #tag-手持.active {
+                box-shadow: 0 0 25px #ffffcc;
+                border-color: #ffffcc;
+                background-color: rgba(255, 255, 204, 0.7);
+                color: #000;
+                }
+                </style>
+    
+                </div>
+            </div>
+        </div>
+
+    <!-- 主页按钮 -->
+    <a href="homepage.html" id="homeLink">
+        <img src="./img/homepage.png" alt="返回主页" class="home-button">
+    </a>
+    
+    <!-- 下一页按钮 -->
+    <a href="endpage.html" id="nextLink" class="next-button">
+        <i class="ri-arrow-right-line"></i>
+    </a>
+    
+    <script>
+        // 翻页效果
+        function flipPage(pageNum, backwards = false) {
+            const currentPage = document.getElementById(`page${pageNum}`);
+            const nextPage = backwards 
+                ? document.getElementById(`page${pageNum-1}`) 
+                : document.getElementById(`page${pageNum+1}`);
+                
+            if (backwards) {
+                currentPage.style.transform = 'rotateY(-180deg)';
+                setTimeout(() => {
+                    nextPage.style.transform = 'rotateY(0deg)';
+                }, 400);
+            } else {
+                currentPage.style.transform = 'rotateY(-180deg)';
+                setTimeout(() => {
+                    nextPage.style.transform = 'rotateY(0deg)';
+                }, 400);
+            }
+        }
+        
+        // 键盘翻页
+        document.addEventListener('keydown', function(event) {
+            // 获取当前可见的页面
+            let visiblePage = 1;
+            for (let i = 1; i <= 3; i++) {
+                const page = document.getElementById(`page${i}`);
+                if (page && page.style.transform !== 'rotateY(-180deg)') {
+                    visiblePage = i;
+                    break;
+                }
+            }
+            
+            // 左右箭头翻页
+            if (event.key === 'ArrowRight' && visiblePage < 3) {
+                flipPage(visiblePage);
+            } else if (event.key === 'ArrowLeft' && visiblePage > 1) {
+                flipPage(visiblePage, true);
+            }
+        });
+        
+        // 视频时间点对应的交互方式 - 根据金箍棒.mp4视频内容调整
+        const videoInteractions = [
+            { time: 0, interaction: '语音', duration: 28 }, // 0-28秒语音交互高亮
+            { time: 34, interaction: '手持', duration: 55 }, // 0-28秒语音交互高亮
+        ];
+        
+        // 视频播放时高亮对应标签
+        const video = document.getElementById('interactionVideo');
+        let activeTimeouts = [];
+        
+        // 添加视频加载错误处理
+        video.addEventListener('error', function(e) {
+            console.error('视频加载错误:', e);
+            // 尝试使用完整路径
+            const sources = video.getElementsByTagName('source');
+            for (let i = 0; i < sources.length; i++) {
+                const src = sources[i].getAttribute('src');
+                if (!src.includes('://') && !src.startsWith('./')) {
+                    sources[i].src = './' + src;
+                }
+            }
+            video.load(); // 重新加载视频
+        });
+        
+        video.addEventListener('timeupdate', function() {
+            // 清除所有之前的超时
+            activeTimeouts.forEach(timeout => clearTimeout(timeout));
+            activeTimeouts = [];
+            
+            // 重置所有标签
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            
+            // 检查当前时间是否应该高亮某个交互
+            videoInteractions.forEach(interaction => {
+                if (video.currentTime >= interaction.time && 
+                    video.currentTime < interaction.time + interaction.duration) {
+                    const tag = document.getElementById(`tag-${interaction.interaction}`);
+                    if (tag) {
+                        tag.classList.add('active');
+                        
+                        // 设置超时以在交互结束后移除高亮
+                        const timeLeft = (interaction.time + interaction.duration) - video.currentTime;
+                        const timeout = setTimeout(() => {
+                            tag.classList.remove('active');
+                        }, timeLeft * 1000);
+                        
+                        activeTimeouts.push(timeout);
+                    }
+                }
+            });
+        });
+        
+        // 点击标签跳转到视频对应时间点
+        document.addEventListener('DOMContentLoaded', function() {
+            // 清除所有标签的激活状态
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const interaction = this.id.split('-')[1];
+                    const interactionData = videoInteractions.find(item => item.interaction === interaction);
+                    
+                    if (interactionData && video) {
+                        video.currentTime = interactionData.time;
+                        video.play();
+                    }
+                });
+            });
+            
+            // 确保视频路径正确
+            setTimeout(() => {
+                if (video.networkState === 3) { // NETWORK_NO_SOURCE
+                    const source = video.querySelector('source');
+                    if (source) {
+                        // 尝试修复路径
+                        source.src = './video/金箍棒.mp4';
+                        video.load();
+                    }
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

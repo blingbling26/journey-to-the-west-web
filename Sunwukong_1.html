@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西游记 - 孙悟空</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#FFC107'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '5px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <style>
+        /* 导入毛笔字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+
+        :where([class^="ri-"])::before { content: "\f3c2"; }
+
+        /* 动画效果 */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes inkParticle {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @keyframes inkDrop {
+            0% { transform: scale(0); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* 基本布局样式 */
+        body {
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Ma Shan Zheng', cursive;
+            min-height: 100vh;
+            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+        }
+
+        .page-title {
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            letter-spacing: 6px;
+            color: #000;
+            font-family: 'Ma Shan Zheng', cursive;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            padding: 20px 15px;
+            border-radius: 12px;
+            position: absolute;
+            top: 5%;
+            right: 3%;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 0.3s;
+            font-size: 2.5rem;
+        }
+
+        .artifact {
+            transition: all 0.5s ease;
+            opacity: 1 !important; /* 修改：确保始终可见 */
+            animation: fadeIn 1s ease-out forwards, float 3s infinite ease-in-out !important; /* 修改：直接在CSS中添加浮动动画 */
+            animation-delay: var(--delay, 0s), calc(var(--delay, 0s) + 1s); /* 修改：分别设置两个动画的延迟 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .artifact img {
+            max-width: 85%;  /* 减小最大宽度使图片更靠近中间 */
+            height: auto;
+            object-fit: contain;
+            margin: 0 auto;  /* 添加水平居中 */
+            display: block;  /* 配合margin auto实现居中 */
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5; /* 确保图片在上层 */
+        }
+
+        .artifact:hover img {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 15px rgba(0, 0, 0, 0.4));
+        }
+
+        .character-container {
+            position: relative;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .character-image {
+            filter: drop-shadow(0 0 15px rgba(0, 0, 0, 0.3));
+            transform: scale(0.55);
+            pointer-events: none;
+        }
+
+        .home-button {
+            position: fixed;
+            left: 50px;
+            bottom: 50px;
+            width: 80px;
+            height: 70px;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+            animation-delay: 1.2s;
+            z-index: 5;
+        }
+
+
+        /* 底部文字样式 */
+        .bottom-text-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        .bottom-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        /* 墨水粒子效果 */
+        .ink-effect {
+            position: relative;
+            overflow: visible;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple 0.8s linear;
+            pointer-events: none;
+        }
+
+        .main-content {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-[url('./img/背景.png')] bg-cover bg-center">
+    <div class="main-content">
+        <!-- 页面标题 -->
+        <div class="page-title">
+            孙悟空
+        </div>
+
+        <!-- 主要内容区域 -->
+        <div class="flex justify-between items-center min-h-[80vh] relative pt-20">
+            <!-- 金箍棒 - 左侧 -->
+            <div class="w-1/4 cursor-pointer artifact pr-20" id="staff" style="--delay: 0.2s"> <!-- 修改：增加右边距 -->
+                <a href="jingubang.html" onclick="event.preventDefault(); window.location.href = 'jingubang.html';">
+                    <img src="./img/金箍棒.png" class="w-full h-[300px] object-contain transform -rotate-45 hover:scale-110 transition-transform" alt="金箍棒">
+                </a>
+            </div>
+
+            <!-- 孙悟空头像 - 居中 -->
+            <div class="w-1/2 px-5 ink-effect flex justify-center items-center mt-[-40px]" id="mainCharacter">
+                <img src="./img/孙悟空.png" class="w-full h-full object-contain character-image" alt="孙悟空">
+                <div id="inkParticlesContainer" class="absolute inset-0 pointer-events-none"></div>
+            </div>
+
+            <!-- 紧箍儿 - 右侧 -->
+            <div class="w-1/4 cursor-pointer artifact pl-20" id="ring" style="--delay: 0.4s">
+                <a href="jinguer.html" onclick="event.preventDefault(); window.location.href = 'jinguer.html';">
+                <img src="./img/紧箍儿.png" class="w-full h-[300px] object-contain hover:scale-110 transition-transform" alt="紧箍儿">
+            </div>
+        </div>
+
+        <!-- 底部提示 -->
+        <div class="bottom-text-container">
+            <span class="bottom-text">点击法器了解更多</span>
+            <span class="bottom-text">西游记神器展示</span>
+        </div>
+
+        <!-- 主页按钮 -->
+    <a href="homepage.html" id="homeLink">
+        <img src="./img/homepage.png" alt="返回主页" class="home-button">
+    </a>
+    
+    </div>
+
+    <script>
+        // 粒子效果函数保持不变
+        function createInkParticle(x, y) {
+            const particle = document.createElement('div');
+            const size = Math.random() * 8 + 4;
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 60 + 20;
+            const tx = Math.cos(angle) * distance;
+            const ty = Math.sin(angle) * distance;
+
+            particle.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                background: rgba(0, 0, 0, 0.6);
+                border-radius: 50%;
+                left: ${x}px;
+                top: ${y}px;
+                --tx: ${tx}px;
+                --ty: ${ty}px;
+                animation: inkParticle 2s ease-out forwards;
+                filter: blur(1px);
+            `;
+
+            document.getElementById('inkParticlesContainer').appendChild(particle);
+            setTimeout(() => particle.remove(), 2000);
+        }
+
+        function createInkDrop(x, y) {
+            const drop = document.createElement('div');
+            const size = Math.random() * 40 + 20;
+
+            drop.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                background: radial-gradient(circle, rgba(0, 0, 0, 0.4), transparent);
+                border-radius: 50%;
+                left: ${x - size / 2}px;
+                top: ${y - size / 2}px;
+                animation: inkDrop 1.5s ease-out forwards;
+            `;
+
+            document.getElementById('inkParticlesContainer').appendChild(drop);
+            setTimeout(() => drop.remove(), 1500);
+        }
+
+        // 鼠标移动效果
+        document.querySelector('.ink-effect').addEventListener('mousemove', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (Math.random() < 0.2) {
+                createInkParticle(x, y);
+                if (Math.random() < 0.3) {
+                    createInkDrop(x, y);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

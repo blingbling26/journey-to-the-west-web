@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西游记角色匹配</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100vh;
+            background: url('img/背景.png') no-repeat center center/cover;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .webcam-container {
+            width: 25%;
+            height: 80%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            margin-left: 5%;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+        .character-container {
+            width: 65%;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .character {
+            position: absolute;
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+        .character-name {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+        .character:hover .character-name {
+            opacity: 1;
+        }
+        .highlight {
+            filter: drop-shadow(0 0 15px gold) drop-shadow(0 0 20px yellow);
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(2deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+            75% { transform: translateY(10px) rotate(-2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        @keyframes float-reverse {
+            0% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(10px) rotate(-2deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+            75% { transform: translateY(-10px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        /* 扫描动画样式 */
+        .scan-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, transparent, #00ffff, transparent);
+            box-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            z-index: 10;
+            opacity: 0;
+            animation: none;
+        }
+        
+        @keyframes scan {
+            0% {
+                top: 0;
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 1;
+            }
+        }
+        
+        .scanning-text {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ffff;
+            font-size: 14px;
+            text-shadow: 0 0 5px #00ffff;
+            opacity: 0;
+            z-index: 11;
+        }
+        
+        /* 结果动画样式 */
+        .result-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .result-content {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid gold;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            max-width: 80%;
+            transform: scale(0.8);
+            transition: transform 0.5s ease;
+        }
+        
+        .result-animation.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .result-animation.show .result-content {
+            transform: scale(1);
+        }
+        
+        /* 扫描按钮样式 */
+        .scan-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 20;
+            font-size: 16px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .scan-button:hover {
+            background: #3a80d2;
+            transform: translateX(-50%) scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="webcam-container">
+        <video id="webcam" autoplay></video>
+        <div id="scanAnimation" class="scan-animation"></div>
+        <div id="scanningText" class="scanning-text">正在扫描...</div>
+        <button id="scanButton" class="scan-button">开始扫描</button>
+    </div>
+    
+    <!-- 修改结果动画内容 -->
+    <div id="resultAnimation" class="result-animation">
+        <div class="result-content">
+            <h2>匹配成功！</h2>
+            <p>您与<span id="matchedCharacterName"></span>最为相似</p>
+            <p>相似度: <span id="similarityPercentage">0</span>%</p>
+            <p>点击角色头像进入详情页面</p>
+        </div>
+    </div>
+    
+    <div class="character-container" id="characterContainer"></div>
+    
+    <!-- 在head部分添加TensorFlow.js和face-api.js引用 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    
+    <!-- 修改扫描按钮点击事件处理 -->
+    <script>
+        <!-- 修改模型加载和扫描逻辑 -->
+        
+            // Face++ API配置
+            const FACE_API_KEY = "1hmYxM9ptxj3xBE0cWA3rVnNwtE5f3KS";
+            const FACE_API_SECRET = "8sImMVc_DkHV9qThyN0oisVSKLjtwyjx";
+            const FACE_API_DETECT_URL = "https://api-cn.faceplusplus.com/facepp/v3/detect";
+            const FACE_API_COMPARE_URL = "https://api-cn.faceplusplus.com/facepp/v3/compare";
+            
+            // 简化后的API请求函数
+            async function faceApiRequest(url, formData) {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.error_message) {
+                    throw new Error(result.error_message);
+                }
+                
+                return result;
+            }
+            
+            // 将Blob转换为Base64
+            function blobToBase64(blob) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            }
+            
+            // 加载角色特征描述符
+            async function loadCharacterDescriptors() {
+                try {
+                    const matchableCharacters = characters.filter(c => c.canMatch);
+                    const descriptors = [];
+                    
+                    for (const character of matchableCharacters) {
+                        try {
+                            // 优先尝试加载.jpg格式图片
+                            const jpgSrc = character.src.replace('.png', '.jpg');
+                            let imgSrc = character.src;
+                            
+                            try {
+                                const response = await fetch(jpgSrc, { method: 'HEAD' });
+                                if (response.ok) {
+                                    imgSrc = jpgSrc;
+                                    console.log(`成功加载高清图片: ${jpgSrc}`);
+                                }
+                            } catch (e) {
+                                console.log(`使用默认图片: ${character.src}`);
+                            }
+                            
+                            // 将图片转为blob然后存储
+                            const imgBlob = await fetch(imgSrc).then(r => r.blob());
+                            
+                            descriptors.push({
+                                name: character.name,
+                                imgBlob: imgBlob,
+                                detailPage: character.detailPage
+                            });
+                            
+                            console.log(`${character.name} 图片加载成功`);
+                        } catch (e) {
+                            console.warn(`${character.name} 图片加载失败:`, e);
+                        }
+                    }
+                    
+                    if (descriptors.length === 0) {
+                        throw new Error('所有角色图片加载失败，请检查图片资源');
+                    }
+                    
+                    return descriptors;
+                } catch (error) {
+                    console.error('图片加载失败:', error);
+                    throw error;
+                }
+            }
+        
+        // 初始化时预加载模型
+        document.addEventListener('DOMContentLoaded', async () => {
+            const scanButton = document.getElementById('scanButton');
+            scanButton.disabled = true;
+            scanButton.textContent = '模型加载中...';
+            
+            try {
+                window.characterDescriptors = await loadCharacterDescriptors();
+                scanButton.disabled = false;
+                scanButton.textContent = '开始扫描';
+            } catch (error) {
+                scanButton.textContent = '加载失败，请刷新';
+                console.error('初始化失败:', error);
+            }
+        });
+        
+        // 合并后的扫描函数
+        async function startScanAnimation() {
+            const scanAnimation = document.getElementById('scanAnimation');
+            const scanningText = document.getElementById('scanningText');
+            const scanButton = document.getElementById('scanButton');
+            const video = document.getElementById('webcam');
+            
+            // 初始化状态
+            scanButton.disabled = true;
+            scanButton.style.opacity = '0.5';
+            scanningText.style.opacity = '1';
+            scanningText.textContent = '正在识别，请保持面部无遮挡...';
+            scanAnimation.style.animation = 'scan 3s linear forwards';
+            
+            try {
+                // 确保角色图片已加载
+                if (!window.characterDescriptors || window.characterDescriptors.length === 0) {
+                    scanningText.textContent = '正在加载角色数据...';
+                    window.characterDescriptors = await loadCharacterDescriptors();
+                }
+                
+                // 从视频中捕获图像
+                scanningText.textContent = '正在捕获人脸...';
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0);
+                
+                // 转换为base64
+                const userFaceBase64 = canvas.toDataURL('image/jpeg').split(',')[1];
+                
+                // 检测是否有人脸
+                const formData = new FormData();
+                formData.append('api_key', FACE_API_KEY);
+                formData.append('api_secret', FACE_API_SECRET);
+                formData.append('image_base64', userFaceBase64);                
+                const detectResponse = await fetch(FACE_API_DETECT_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const detectResult = await detectResponse.json();
+                
+                if (detectResult.error_message) {
+                    throw new Error(`Face++错误: ${detectResult.error_message}`);
+                }
+                
+                if (!detectResult.faces || detectResult.faces.length === 0) {
+                    throw new Error('未检测到人脸，请确保脸部在摄像头范围内');
+                }
+                
+                // 初始化最佳匹配对象
+                let bestMatch = { name: '', similarity: 0, detailPage: '' };
+                
+                // 遍历所有角色进行比对
+                for (const character of window.characterDescriptors) {
+                    try {
+                        // 将角色图片转为base64
+                        const characterFaceBase64 = await blobToBase64(character.imgBlob);
+                        
+                        // 构建FormData
+                        const compareFormData = new FormData();
+                        compareFormData.append('api_key', FACE_API_KEY);
+                        compareFormData.append('api_secret', FACE_API_SECRET);
+                        compareFormData.append('image_base64_1', userFaceBase64);
+                        compareFormData.append('image_base64_2', characterFaceBase64);
+                        
+                        // 发送请求
+                        const compareResponse = await fetch(FACE_API_COMPARE_URL, {
+                            method: 'POST',
+                            body: compareFormData
+                        });
+                        
+                        const compareResult = await compareResponse.json();
+                        
+                        if (compareResult.error_message) {
+                            console.error(`比对 ${character.name} 时出错:`, compareResult.error_message);
+                            continue;
+                        }
+                        
+                        // 在比对循环中添加调试信息
+                        console.log(`正在比对 ${character.name}...`);
+                        const similarity = compareResult.confidence;
+                        
+                        // 更新最佳匹配
+                        if (similarity > bestMatch.similarity) {
+                            bestMatch = {
+                                name: character.name,
+                                similarity: similarity,
+                                detailPage: character.detailPage
+                            };
+                        }
+                    } catch (e) {
+                        console.error(`比对 ${character.name} 时出错:`, e);
+                    }
+                }
+                
+                // 检查是否有匹配结果
+                if (bestMatch.name === '') {
+                    throw new Error('无法匹配任何角色，请重试');
+                }
+                
+                // 显示最佳匹配结果
+                showMatchResult(bestMatch.name, bestMatch.similarity, bestMatch.detailPage);
+                
+            } catch (error) {
+                console.error('扫描失败:', error);
+                scanningText.textContent = '识别失败，请重试';
+                alert(error.message);
+            } finally {
+                // 恢复状态
+                setTimeout(() => {
+                    scanningText.style.opacity = '0';
+                    scanAnimation.style.animation = 'none';
+                    scanButton.disabled = false;
+                    scanButton.style.opacity = '1';
+                }, 1000);
+            }
+        }
+
+        // 唯一的事件绑定
+        document.getElementById('scanButton').addEventListener('click', startScanAnimation);
+
+        // 修改showMatchResult函数
+        function showMatchResult(characterName, similarity, detailPage) {
+            // 高亮匹配的角色
+            let allImages = document.querySelectorAll('.character');
+            allImages.forEach(img => {
+                img.classList.remove('highlight');
+                // 移除旧的点击事件监听器
+                const newImg = img.cloneNode(true);
+                img.parentNode.replaceChild(newImg, img);
+            });
+
+            // 重新获取元素引用
+            allImages = document.querySelectorAll('.character');
+            let matchedElement = [...allImages].find(img => img.getAttribute('data-name') === characterName);
+            
+            if (matchedElement) {
+                matchedElement.classList.add('highlight');
+                
+                // 添加点击事件
+                matchedElement.addEventListener('click', () => {
+                    if(detailPage && detailPage !== '#') {
+                        window.location.href = detailPage;
+                    }
+                });
+            }
+            
+            // 显示匹配结果
+            document.getElementById('matchedCharacterName').textContent = characterName;
+            document.getElementById('similarityPercentage').textContent = similarity.toFixed(1);
+            const resultAnimation = document.getElementById('resultAnimation');
+            resultAnimation.classList.add('show');
+            
+            // 3秒后隐藏结果动画
+            setTimeout(() => {
+                resultAnimation.classList.remove('show');
+            }, 3000);
+        }
+        
+        
+        /* 启动摄像头 */
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                document.getElementById('webcam').srcObject = stream;
+            })
+            .catch(error => {
+                console.error('无法访问摄像头', error);
+                alert('无法访问摄像头，请确保您的设备有摄像头并已授权使用。');
+            });
+
+        /* 角色数据 */
+        const characters = [
+            { src: 'img/孙悟空.png', name: '孙悟空', detailPage: 'Sunwukong_1.html', canMatch: true },
+            { src: 'img/猪八戒.png', name: '猪八戒', detailPage: 'jiuchidingpa.html', canMatch: true },
+            { src: 'img/铁扇公主.png', name: '铁扇公主', detailPage: 'bajiaoshan.html', canMatch: true },
+            { src: 'img/黄眉老祖.png', name: '黄眉老祖', detailPage: 'huangmeilaozu.html', canMatch: true },
+            { src: 'img/金角大王.png', name: '金角大王', detailPage: 'jinjiaodawang.html', canMatch: true },
+            { src: 'img/银角大王.png', name: '银角大王', detailPage: 'yinjiaodawang.html', canMatch: true },
+            { src: 'img/赛太岁.png', name: '赛太岁', detailPage: 'zijinling.html', canMatch: true },
+            { src: 'img/云程万里鹏.png', name: '云程万里鹏', detailPage: 'yinyangerqiping.html', canMatch: true },
+            // 新增角色，但不参与匹配
+            { src: 'img/九头虫.png', name: '九头虫', detailPage: '#', canMatch: false },
+            { src: 'img/玉兔精.png', name: '玉兔精', detailPage: '#', canMatch: false },
+            { src: 'img/白鼠精.png', name: '白鼠精', detailPage: '#', canMatch: false }
+        ];
+
+        const container = document.getElementById('characterContainer');
+        const containerWidth = window.innerWidth * 0.65;
+        const containerHeight = window.innerHeight;
+
+        /* 随机分布角色 */
+        function distributeCharactersNaturally() {
+            // 清空容器
+            container.innerHTML = '';
+            
+            const padding = 45; // 边界padding
+            const baseSize = 180; // 基础头像大小
+            const positions = []; // 存储已放置的位置
+            
+            characters.forEach((character, index) => {
+                const imgElement = document.createElement('img');
+                imgElement.src = character.src;
+                imgElement.classList.add('character');
+                imgElement.setAttribute('data-name', character.name);
+                imgElement.setAttribute('data-page', character.detailPage);
+                
+                // 设置固定大小，稍微大一点
+                const size = baseSize;
+                imgElement.style.width = `${size}px`;
+                imgElement.style.height = `${size}px`;
+                
+                // 尝试找到不重叠的位置
+                let x, y;
+                let attempts = 0;
+                const maxAttempts = 100;
+                
+                do {
+                    x = padding + Math.random() * (containerWidth - size - padding * 2);
+                    y = padding + Math.random() * (containerHeight - size - padding * 2);
+                    attempts++;
+                    
+                    // 检查是否与已有位置重叠
+                    const overlapping = positions.some(pos => {
+                        const distance = Math.sqrt(
+                            Math.pow(x - pos.x, 2) + 
+                            Math.pow(y - pos.y, 2)
+                        );
+                        return distance < (size + 20); // 添加20px的间距
+                    });
+                    
+                    if (!overlapping || attempts >= maxAttempts) {
+                        positions.push({ x, y });
+                        break;
+                    }
+                } while (attempts < maxAttempts);
+                
+                imgElement.style.left = `${x}px`;
+                imgElement.style.top = `${y}px`;
+                
+                // 交替使用不同的浮动动画
+                const animationDuration = 3 + Math.random() * 2;
+                if (index % 2 === 0) {
+                    imgElement.style.animation = `float ${animationDuration}s infinite ease-in-out`;
+                } else {
+                    imgElement.style.animation = `float-reverse ${animationDuration}s infinite ease-in-out`;
+                }
+                
+                // 添加角色名称
+                const nameElement = document.createElement('div');
+                nameElement.classList.add('character-name');
+                nameElement.textContent = character.name;
+                imgElement.appendChild(nameElement);
+                container.appendChild(imgElement);
+            });
+        }
+
+        /* 初始化角色分布 */
+        distributeCharactersNaturally();
+        
+        /* 窗口大小改变时重新分布角色 */
+        window.addEventListener('resize', distributeCharactersNaturally);
+    </script>
+</body>
+</html>
